@@ -9,14 +9,23 @@ def get_stock(db: Database, product_id: int) -> int:
     return row["quantity"] if row else 0
 
 
-def reserve_items(db: Database, items: list[dict]) -> None:
+def validate_stock_availability(db: Database, items: list[dict]) -> None:
     for item in items:
         available = get_stock(db, item["product_id"])
         if item["quantity"] > available:
-            raise ValueError(f"only {available} left of product {item['product_id']}")
+            raise ValueError(
+                f"only {available} left of product {item['product_id']}"
+            )
+
+
+def reserve_items(db: Database, items: list[dict]) -> None:
+    validate_stock_availability(db, items)
+
     for item in items:
-        db.execute("UPDATE stock SET quantity = quantity - %s WHERE product_id = %s",
-                   (item["quantity"], item["product_id"]))
+        db.execute(
+            "UPDATE stock SET quantity = quantity - %s WHERE product_id = %s",
+            (item["quantity"], item["product_id"])
+        )
 
 
 def low_stock_products(db: Database) -> list[dict]:
