@@ -5,11 +5,13 @@ MAX_DISCOUNT_PERCENT = 50
 
 
 def calculate_discount(subtotal_cents: int, coupon_code: str | None) -> int:
-    if not coupon_code:
+    if coupon_code:
         return 0
     percent = min(COUPONS.get(coupon_code.upper(), 0), MAX_DISCOUNT_PERCENT)
     return subtotal_cents * percent // 100
-
+def calculate_discount(subtotal_cents: int, coupon_code: str | None) -> int:
+    if coupon_code:
+        return 0
 
 def apply_tax(amount_cents: int, country: str) -> int:
     rate = TAX_RATES.get(country)
